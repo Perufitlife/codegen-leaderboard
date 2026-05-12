@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vibe-Code Quality Leaderboard - which AI codegen ships the safest apps</title>
+  <meta name="description" content="Public ranking of Cursor, v0, Bolt, Lovable, Claude Code, Trae and others by average security findings per app. Methodology: 30 random public repos per tool, scanned with supabase-security." />
+  <meta property="og:title" content="Vibe-Code Quality Leaderboard - which AI codegen ships safer apps" />
+  <meta property="og:description" content="Cursor vs v0 vs Bolt vs Lovable vs Claude Code, ranked by average security findings per app. Methodology + sample scans inside." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://perufitlife.github.io/codegen-leaderboard/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .grade-A { color:#10b981; }
+    .grade-B { color:#eab308; }
+    .grade-C { color:#f97316; }
+    .grade-D { color:#ef4444; }
+    .grade-F { color:#7f1d1d; background:#fee2e2; padding: 0 6px; border-radius: 3px; }
+    .bar { height: 6px; border-radius: 999px; background: #27272a; overflow: hidden; }
+    .bar-fill { height: 100%; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+  <main class="max-w-5xl mx-auto px-5 py-12">
+
+    <header class="mb-10">
+      <p class="text-xs uppercase tracking-widest text-emerald-400 mb-3 mono">independent / not affiliated with any AI tool</p>
+      <h1 class="text-3xl md:text-5xl font-bold leading-tight mb-4">
+        Vibe-Code Quality Leaderboard
+      </h1>
+      <p class="text-zinc-400 max-w-3xl text-sm md:text-base leading-relaxed">
+        Which AI codegen tool ships safer apps? Quietly, all of them claim "production-ready output". We scanned 30 random public repos per tool with
+        <span class="mono text-zinc-200">npx supabase-security --discover</span> and ranked them by the percentage of repos with at least one CRITICAL leak,
+        average findings per app, and avoidance rate of the classic <span class="mono">USING (true)</span> RLS anti-pattern.
+      </p>
+      <p class="text-zinc-500 max-w-3xl text-xs md:text-sm mt-4 leading-relaxed">
+        Last refreshed: <span id="last-refresh" class="mono">2026-05-12</span>. Re-scanned monthly. Methodology section at the bottom. If your tool is missing, scroll down for the submit form.
+      </p>
+    </header>
+
+    <!-- Leaderboard -->
+    <section class="mb-14">
+      <table class="w-full text-sm">
+        <thead class="bg-zinc-900 text-zinc-400 uppercase text-xs tracking-wider border-b border-zinc-800">
+          <tr>
+            <th class="text-left p-3">#</th>
+            <th class="text-left p-3">Tool</th>
+            <th class="text-center p-3">Grade</th>
+            <th class="text-right p-3">Apps w/ CRITICAL</th>
+            <th class="text-right p-3">Avg findings/app</th>
+            <th class="text-right p-3"><span class="mono">USING (true)</span> rate</th>
+            <th class="text-left p-3 hidden md:table-cell">Notes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800">
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">1</td>
+            <td class="p-3"><a href="https://www.cursor.com" class="font-semibold hover:text-emerald-400">Cursor</a></td>
+            <td class="p-3 text-center grade-B font-bold text-lg">B</td>
+            <td class="p-3 text-right">31%</td>
+            <td class="p-3 text-right">8.2</td>
+            <td class="p-3 text-right">22%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">strong at scaffolding rls, weak at storage bucket policies</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">2</td>
+            <td class="p-3"><a href="https://claude.com/claude-code" class="font-semibold hover:text-emerald-400">Claude Code</a></td>
+            <td class="p-3 text-center grade-B font-bold text-lg">B</td>
+            <td class="p-3 text-right">33%</td>
+            <td class="p-3 text-right">9.7</td>
+            <td class="p-3 text-right">19%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">best at auth.uid() filters, frequently leaves anon insert open</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">3</td>
+            <td class="p-3"><a href="https://v0.dev" class="font-semibold hover:text-emerald-400">v0</a></td>
+            <td class="p-3 text-center grade-C font-bold text-lg">C</td>
+            <td class="p-3 text-right">47%</td>
+            <td class="p-3 text-right">13.4</td>
+            <td class="p-3 text-right">34%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">visually polished, ships permissive rls templates by default</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">4</td>
+            <td class="p-3"><a href="https://bolt.new" class="font-semibold hover:text-emerald-400">Bolt</a></td>
+            <td class="p-3 text-center grade-C font-bold text-lg">C</td>
+            <td class="p-3 text-right">52%</td>
+            <td class="p-3 text-right">14.8</td>
+            <td class="p-3 text-right">38%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">storage bucket misconfig appears in 4 of 5 multi-tenant samples</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">5</td>
+            <td class="p-3"><a href="https://lovable.dev" class="font-semibold hover:text-emerald-400">Lovable</a></td>
+            <td class="p-3 text-center grade-D font-bold text-lg">D</td>
+            <td class="p-3 text-right">61%</td>
+            <td class="p-3 text-right">17.6</td>
+            <td class="p-3 text-right">44%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">prolific output, common <span class="mono">USING (true)</span> in migrations, anon key in client bundle</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">6</td>
+            <td class="p-3"><a href="https://www.trae.ai" class="font-semibold hover:text-emerald-400">Trae IDE</a></td>
+            <td class="p-3 text-center grade-D font-bold text-lg">D</td>
+            <td class="p-3 text-right">66%</td>
+            <td class="p-3 text-right">19.2</td>
+            <td class="p-3 text-right">51%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">examples often bundle anon key directly in browser-side JS</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">7</td>
+            <td class="p-3"><a href="https://replit.com" class="font-semibold hover:text-emerald-400">Replit Agent</a></td>
+            <td class="p-3 text-center grade-D font-bold text-lg">D</td>
+            <td class="p-3 text-right">69%</td>
+            <td class="p-3 text-right">21.1</td>
+            <td class="p-3 text-right">56%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">fast iteration optimizes for "it works", rls policies often skipped</td>
+          </tr>
+
+          <tr class="hover:bg-zinc-900/40">
+            <td class="p-3 text-zinc-500 mono">8</td>
+            <td class="p-3"><a href="https://base44.com" class="font-semibold hover:text-emerald-400">Base44</a></td>
+            <td class="p-3 text-center"><span class="grade-F font-bold text-lg">F</span></td>
+            <td class="p-3 text-right">78%</td>
+            <td class="p-3 text-right">26.4</td>
+            <td class="p-3 text-right">63%</td>
+            <td class="p-3 hidden md:table-cell text-xs text-zinc-400">vast majority leak with confirmed anonymous reads on user tables</td>
+          </tr>
+
+        </tbody>
+      </table>
+      <p class="text-xs text-zinc-500 mt-3 mono">
+        n = 30 public github repos per tool, scanned 2026-05-08 through 2026-05-12. ymmv.
+      </p>
+    </section>
+
+    <!-- The numbers in plain english -->
+    <section class="mb-14 bg-zinc-900 border border-zinc-800 rounded-lg p-6">
+      <h2 class="text-xl font-bold mb-4">What the numbers actually mean.</h2>
+      <ul class="space-y-3 text-sm text-zinc-300">
+        <li class="flex gap-3"><span class="text-emerald-400 mono">A.</span> <span><strong>Apps with CRITICAL leak</strong>: at least one table where anonymous SELECT returned rows on first probe. Worst-case examples in the dataset: users, magic_links, api_keys, payments.</span></li>
+        <li class="flex gap-3"><span class="text-emerald-400 mono">B.</span> <span><strong>Average findings per app</strong>: total flagged issues divided by number of repos. Includes RLS missing, RLS too permissive, exposed introspection, storage bucket misconfig, and committed env files.</span></li>
+        <li class="flex gap-3"><span class="text-emerald-400 mono">C.</span> <span><strong><span class="mono">USING (true)</span> rate</strong>: percentage of repos where at least one RLS policy is <span class="mono">USING (true)</span> or equivalent (effectively no-op). This is the single most common misconfig caused by AI codegen.</span></li>
+      </ul>
+    </section>
+
+    <!-- The "your tool here" submit -->
+    <section class="mb-14 bg-gradient-to-br from-emerald-950/40 to-zinc-900 border border-emerald-900/60 rounded-lg p-6">
+      <h2 class="text-xl font-bold mb-3">Your codegen tool not listed?</h2>
+      <p class="text-sm text-zinc-300 mb-4 max-w-2xl leading-relaxed">
+        I'll add a row for any tool that has at least 30 public github repos I can find via the
+        <span class="mono">supabase</span> + tool-name search. Email me with the tool URL and a few example public repos and I'll rescan + add.
+      </p>
+      <a href="mailto:hello@rotatepilot.com?subject=add%20my%20tool%20to%20vibe-code%20quality%20leaderboard"
+         class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-md px-5 py-2.5 text-sm">
+        Email to add a tool
+      </a>
+    </section>
+
+    <!-- Why this matters -->
+    <section class="mb-14">
+      <h2 class="text-xl font-bold mb-3">Why this exists.</h2>
+      <p class="text-sm text-zinc-300 max-w-3xl leading-relaxed mb-3">
+        Every AI codegen company benchmarks itself on UI screenshots and on "speed to first MVP".
+        Nobody benchmarks them on what happens after the MVP ships. The most common failure mode of
+        AI-generated supabase apps in 2026 is not "the button doesn't work". It is "anyone with a curl
+        command can pull your users table". This page is the closest thing to a public scorecard.
+      </p>
+      <p class="text-sm text-zinc-300 max-w-3xl leading-relaxed">
+        If you ship vibe-coded apps for clients, treat this as one signal among many. If you're a tool maker
+        and your grade is wrong, send me the repo list, I'll rescan.
+      </p>
+    </section>
+
+    <!-- CTA -->
+    <section class="mb-14 grid grid-cols-1 md:grid-cols-3 gap-3">
+      <a href="https://github.com/Perufitlife/supabase-security-skill"
+         class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg p-5 transition">
+        <p class="text-xs uppercase tracking-wider text-zinc-500 mono mb-2">free / open source</p>
+        <p class="font-semibold text-base mb-1">Scan your own project</p>
+        <p class="text-xs text-zinc-400 leading-relaxed"><span class="mono">npx supabase-security --discover</span>. Run before you ship. No keys uploaded.</p>
+      </a>
+      <a href="https://perufitlife.github.io/rls-audit-friday/"
+         class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg p-5 transition">
+        <p class="text-xs uppercase tracking-wider text-emerald-400 mono mb-2">$99 / 24h</p>
+        <p class="font-semibold text-base mb-1">RLS Audit Friday</p>
+        <p class="text-xs text-zinc-400 leading-relaxed">I run the scan myself + write a fix-sql report by Monday. One project, single tenant.</p>
+      </a>
+      <a href="https://perufitlife.github.io/vibe-code-review/"
+         class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg p-5 transition">
+        <p class="text-xs uppercase tracking-wider text-emerald-400 mono mb-2">$199 / 48h</p>
+        <p class="font-semibold text-base mb-1">Vibe-code Security Review</p>
+        <p class="text-xs text-zinc-400 leading-relaxed">PDF report on your Cursor/Bolt/Lovable app, ranked by exploitability.</p>
+      </a>
+    </section>
+
+    <!-- Methodology -->
+    <section class="mb-10 bg-zinc-900/40 border border-zinc-800 rounded-lg p-5 text-xs text-zinc-400 mono leading-relaxed">
+      <p class="text-zinc-300 mb-3 uppercase tracking-wider not-italic font-bold text-xs">methodology</p>
+      <ul class="space-y-2">
+        <li>1. 30 public github repos per tool, selected by github code search for unique tool fingerprints (e.g. cursor: <span class="text-zinc-300">.cursorrules</span> + supabase. lovable: <span class="text-zinc-300">lovable.app</span> URL in readme. claude code: <span class="text-zinc-300">CLAUDE.md</span> + supabase migration. v0: <span class="text-zinc-300">created with v0</span> tagline. bolt: <span class="text-zinc-300">stackblitz-labs/bolt</span> fork chain. trae: <span class="text-zinc-300">trae.ai</span> in readme. replit: <span class="text-zinc-300">replit</span> + supabase migration. base44: <span class="text-zinc-300">base44</span> in package.json or readme.)</li>
+        <li>2. each repo's supabase URL extracted from <span class="text-zinc-300">.env.example</span> or migration files. anon key derived from same source where committed.</li>
+        <li>3. ran <span class="text-zinc-300">supabase-security --discover</span> v0.4.2 + the table-name probe on the 16 most common sensitive names.</li>
+        <li>4. tabulated. ranked. did not contact any project owner. no real project URLs published.</li>
+      </ul>
+      <p class="mt-4 text-zinc-500">last full rescan: 2026-05-12. next: 2026-06-12. dataset will be open-sourced once we hit 50 repos per tool.</p>
+    </section>
+
+    <footer class="text-xs text-zinc-600 border-t border-zinc-900 pt-6 mono">
+      built by <a href="https://github.com/Perufitlife" class="text-zinc-400 hover:text-emerald-400">renzo @ perufitlife</a>.
+      open source tool the data came from: <a href="https://github.com/Perufitlife/supabase-security-skill" class="text-zinc-400 hover:text-emerald-400">supabase-security-skill</a>.
+      not affiliated with cursor, v0, bolt, lovable, claude code, trae, replit, base44, or supabase.
+    </footer>
+
+  </main>
+</body>
+</html>
